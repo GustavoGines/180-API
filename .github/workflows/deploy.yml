@@ -4,6 +4,16 @@ on:
   push:
     tags:
       - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag opcional a crear tras validar tests (ej: v2.4.8; vacío = solo redeploy)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
 
 jobs:
   # ─── Paso 1: Tests (gate de calidad) ───────────────────────────────────────
@@ -49,10 +59,40 @@ jobs:
   deploy:
     name: Trigger Render Deploy
     runs-on: ubuntu-latest
-    needs: test          # ← solo corre si el job "test" terminó en verde
+    needs: test
 
     steps:
+      - name: Checkout code (only if creating tag)
+        if: github.event_name == 'workflow_dispatch' && inputs.tag != ''
+        uses: actions/checkout@v4
+
       - name: Deploy to Render via webhook
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
-          curl --silent --show-error --fail \
-            "${{ secrets.RENDER_DEPLOY_HOOK }}"
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "::error::El secret RENDER_DEPLOY_HOOK no está configurado en GitHub."
+            exit 1
+          fi
+          curl --silent --show-error --fail "$DEPLOY_HOOK"
+
+      - name: Create Git Tag on manual dispatch (optional)
+        if: github.event_name == 'workflow_dispatch' && inputs.tag != ''
+        env:
+          RAW_TAG: ${{ inputs.tag }}
+        run: |
+          CLEAN_VER=$(echo "$RAW_TAG" | sed -E 's/^v//' | xargs)
+          if ! echo "$CLEAN_VER" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Formato de tag inválido '$RAW_TAG'. Usa vX.Y.Z o X.Y.Z."
+            exit 1
+          fi
+          TAG_NAME="v$CLEAN_VER"
+          if git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
+            echo "El tag $TAG_NAME ya existe; se omite creación."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag "$TAG_NAME"
+            git push origin "$TAG_NAME"
+            echo "Tag $TAG_NAME creado y publicado."
+          fi

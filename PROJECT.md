@@ -47,9 +47,10 @@ El ecosistema está compuesto por dos repositorios hermanos sincronizados por ve
 
 | Repositorio | Trigger | Pipeline / Acción | Destino |
 |---|---|---|---|
-| **`180-API`** | Push a `main` | `.github/workflows/ci.yml` (`php artisan test` en SQLite) | Validación continua |
-| **`180-API`** | Tag `v*.*.*` | `.github/workflows/deploy.yml` (Tests + Render Deploy Hook) | Render (`one80-api.onrender.com`) |
-| **`180-flutter`** | Tag `v*.*.*` | `.github/workflows/deploy-android.yml` (Java 21, Flutter `3.47.x`, Gradle `9.3.1`, AGP `9.1.0`, flavor `dev`) | Firebase App Distribution (`groups: staff`) |
+| **`180-API`** | Push/PR a `main` | `.github/workflows/laravel.yml` (`php artisan test` en SQLite) | Validación continua |
+| **`180-API`** | Tag `v*.*.*` o botón `workflow_dispatch` | `.github/workflows/deploy.yml` (Tests + Render Deploy Hook + tag opcional) | Render (`one80-api.onrender.com`) |
+| **`180-flutter`** | Push/PR a `main` | `.github/workflows/flutter-ci.yml` (`flutter analyze` + `flutter test`) | Validación continua |
+| **`180-flutter`** | Tag `v*.*.*` o botón `workflow_dispatch` | `.github/workflows/deploy-android.yml` (Java 21, Flutter `3.47.x`, Gradle `9.3.1`, AGP `9.1.0`, auto `--build-number`, release notes automáticas) | Firebase App Distribution (`groups: staff`) |
 
 - **Identificador Firebase App Distribution (Android `dev`)**:
   - `appId`: `1:1060028047975:android:8a3b5522dab182726aeac2` (`com.one80.pasteleria.pasteleria_180_flutter.dev`)
