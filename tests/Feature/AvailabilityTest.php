@@ -59,7 +59,7 @@ class AvailabilityTest extends TestCase
         // Usar un miércoles futuro para evitar martes y pasado
         $date = Carbon::now()->next('Wednesday')->format('Y-m-d');
         $client = Client::factory()->create();
-        $capacity = config('shop.default_daily_capacity', 10);
+        $capacity = config("shop.special_capacities.{$date}", config('shop.default_daily_capacity', 10));
 
         // Llenar el cupo con pedidos confirmados
         for ($i = 0; $i < $capacity; $i++) {
