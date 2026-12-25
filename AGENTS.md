@@ -17,6 +17,19 @@ Este documento establece las directivas obligatorias e inquebrantables para cual
    - Los mensajes de commit deben redactarse **siempre en español** siguiendo formato semántico (`fix:`, `feat:`, `chore:`).
 3. **AUTORIZACIÓN PREVIA ANTES DE COMANDOS DESTRUCTIVOS**:
    - Queda prohibido ejecutar sin permiso explícito comandos destructivos o irreversibles: `php artisan migrate:fresh`, `migrate:reset`, `db:wipe`, `git reset --hard`, `git checkout -- .`, `git clean -fd`, `Remove-Item -Recurse` / `rm -rf`, eliminación de ramas/tags o purga de objetos en Cloudflare R2.
+4. **PROCEDIMIENTO OFICIAL PARA SUBIR UN TAG / RELEASE (`vX.Y.Z`)**:
+   - **Importante**: `git push origin main` solo sube commits y **NO** sube tags ni dispara despliegues. El comando que dispara GitHub Actions es `git push origin vX.Y.Z`.
+   - **Release en `180-API` (Deploy a Render)**:
+     1. *(Recomendado)* Actualizar `'version' => 'X.Y.Z'` en `app/Http/Controllers/CatalogController.php`, validar `php artisan test` y commitear.
+     2. Subir rama y tag (previa doble confirmación):
+        `git push origin main` → `git tag vX.Y.Z` → `git push origin vX.Y.Z`
+     3. *(Alternativa 1 clic)* GitHub → *Actions* → *Deploy API to Render* → *Run workflow*.
+   - **Release en `180-flutter` (APK a Firebase App Distribution, grupo `staff`)**:
+     1. No requiere editar `pubspec.yaml` manualmente (el CI inyecta `--build-name` y `--build-number=${{ github.run_number }}` solo).
+     2. Subir rama y tag (previa doble confirmación):
+        `git push origin main` → `git tag vX.Y.Z` → `git push origin vX.Y.Z`
+     3. *(Alternativa 1 clic)* GitHub → *Actions* → *Deploy Android to Firebase* → *Run workflow* (crea el tag solo al terminar).
+   - **Verificar en GitHub que el tag subió**: `git ls-remote --tags origin | Select-Object -Last 5`
 
 ---
 

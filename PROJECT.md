@@ -60,3 +60,24 @@ El ecosistema está compuesto por dos repositorios hermanos sincronizados por ve
     flutter build apk --release --flavor dev --dart-define=API_BASE=https://one80-api.onrender.com/api
     firebase appdistribution:distribute "build/app/outputs/flutter-apk/app-dev-release.apk" --app "1:1060028047975:android:8a3b5522dab182726aeac2" --groups "staff" --release-notes "Release vX.Y.Z"
     ```
+
+### 3.1 Guía Rápida: Cómo Subir un Tag y Disparar Releases
+> **Recordatorio clave**: `git push origin main` **no** sube tags. Para disparar los workflows de despliegue hay que pushear explícitamente el tag `vX.Y.Z` (o usar el botón *Run workflow* en GitHub).
+
+- **Desplegar `180-API` a Render**:
+  ```powershell
+  cd C:\laragon\www\180-API
+  git push origin main
+  git tag v2.5.0
+  git push origin v2.5.0
+  git ls-remote --tags origin | Select-Object -Last 5
+  ```
+- **Desplegar `180-flutter` a Firebase App Distribution (`groups: staff`)**:
+  ```powershell
+  cd C:\laragon\www\180-flutter
+  git push origin main
+  git tag v2.5.0
+  git push origin v2.5.0
+  git ls-remote --tags origin | Select-Object -Last 5
+  ```
+  *(O desde GitHub Web: **Actions → Deploy Android to Firebase → Run workflow**, ingresando `2.5.0` sin tocar la consola ni editar `pubspec.yaml`).*
